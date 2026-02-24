@@ -1,0 +1,133 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel>=0.41.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "quantumagrobot"
+version = "1.0.0"
+description = "Detección predictiva de enfermedades en cultivos 2 semanas antes de síntomas visibles usando visión multispectral, IA y computación cuántica."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Diego Eduardo Martinez Cruz", email = "diego.martinez@quantumagrobot.dev"},
+]
+keywords = [
+    "agriculture", "quantum-computing", "computer-vision", "deep-learning",
+    "multispectral", "crop-disease", "precision-agriculture", "drone", "NDVI",
+    "QAOA", "VQE", "YOLOv8", "ResNet", "U-Net", "IoT"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+dependencies = [
+    "numpy>=1.24.0",
+    "opencv-python>=4.8.0",
+    "torch>=2.1.0",
+    "torchvision>=0.16.0",
+    "tensorflow>=2.14.0",
+    "ultralytics>=8.0.200",
+    "qiskit>=1.0.0",
+    "qiskit-aer>=0.13.0",
+    "qiskit-algorithms>=0.3.0",
+    "qiskit-optimization>=0.6.0",
+    "scikit-learn>=1.3.0",
+    "scipy>=1.11.0",
+    "pandas>=2.1.0",
+    "folium>=0.15.0",
+    "plotly>=5.18.0",
+    "dash>=2.14.0",
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "pydantic>=2.5.0",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.13.0",
+    "httpx>=0.25.0",
+    "aiohttp>=3.9.0",
+    "celery>=5.3.0",
+    "redis>=5.0.0",
+    "pillow>=10.1.0",
+    "rasterio>=1.3.0",
+    "geopandas>=0.14.0",
+    "shapely>=2.0.0",
+    "loguru>=0.7.0",
+    "pyyaml>=6.0.0",
+    "click>=8.1.0",
+    "rich>=13.7.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-benchmark>=4.0.0",
+    "mypy>=1.7.0",
+    "ruff>=0.1.0",
+    "black>=23.12.0",
+    "pre-commit>=3.6.0",
+    "sphinx>=7.2.0",
+    "sphinx-rtd-theme>=2.0.0",
+]
+gpu = [
+    "cupy>=12.0.0",
+    "tensorrt>=8.6.0",
+]
+docs = [
+    "sphinx>=7.2.0",
+    "sphinx-rtd-theme>=2.0.0",
+    "myst-parser>=2.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/diegomartinezcruz/quantumagrobot"
+Documentation = "https://quantumagrobot.readthedocs.io"
+Repository = "https://github.com/diegomartinezcruz/quantumagrobot"
+Issues = "https://github.com/diegomartinezcruz/quantumagrobot/issues"
+
+[project.scripts]
+quantumagrobot = "quantumagrobot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "--cov=quantumagrobot --cov-report=html --cov-report=term-missing -v"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks integration tests",
+    "quantum: marks quantum computing tests",
+    "gpu: marks GPU-required tests",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "D", "UP", "S", "B", "A", "C4", "DTZ", "T20", "ICN"]
+ignore = ["D100", "D104", "S101"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true

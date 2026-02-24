@@ -1,0 +1,120 @@
+# QuantumAgroBot Configuration
+# Environment: production | development | testing
+environment: development
+
+# ====== VISION MODULE ======
+vision:
+  camera:
+    rgb_resolution: [4056, 3040]          # Sony IMX477 sensor
+    multispectral_bands: 5                 # Blue, Green, Red, RedEdge, NIR
+    multispectral_resolution: [1280, 960]  # MicaSense RedEdge-MX
+    thermal_resolution: [640, 512]         # FLIR Vue Pro R
+    lidar_points_per_sec: 240000           # Livox Mid-360
+    capture_interval_ms: 500
+  ndvi:
+    healthy_threshold: 0.6
+    stressed_threshold: 0.4
+    critical_threshold: 0.2
+  thermal:
+    ambient_baseline_celsius: 25.0
+    infection_delta_celsius: 1.5           # +1.5°C = posible infección
+    hotspot_min_area_px: 50
+
+# ====== AI MODULE ======
+ai:
+  yolo:
+    model_path: "models/yolov8x_agrobot.pt"
+    confidence_threshold: 0.45
+    iou_threshold: 0.5
+    input_size: 640
+    device: "cuda:0"                       # NVIDIA Jetson Orin
+  disease_classifier:
+    model_path: "models/resnet50_diseases.pth"
+    num_classes: 42
+    input_size: 224
+    accuracy_target: 0.985
+  stress_detector:
+    model_path: "models/stress_cnn_early.pth"
+    prediction_horizon_days: 14
+    spectral_channels: 8                    # 5 MS + RGB
+    sensitivity: 0.92
+  segmentation:
+    model_path: "models/unet_segmentation.pth"
+    mask_threshold: 0.5
+    input_size: 512
+  ensemble:
+    voting_strategy: "weighted"
+    weights: [0.3, 0.35, 0.2, 0.15]
+
+# ====== QUANTUM MODULE ======
+quantum:
+  backend: "aer_simulator"
+  shots: 4096
+  optimization_level: 3
+  qaoa:
+    num_layers: 4
+    max_iterations: 200
+    optimizer: "COBYLA"
+  vqe:
+    ansatz: "EfficientSU2"
+    reps: 3
+    max_iterations: 500
+  qmpc:
+    control_horizon: 14                     # days
+    update_interval_hours: 6
+
+# ====== ANALYTICS ======
+analytics:
+  prediction:
+    propagation_model: "SIR"                # Susceptible-Infected-Recovered
+    time_horizon_days: 14
+    spatial_resolution_m: 1.0
+  risk_map:
+    cell_size_m: 5.0
+    interpolation: "kriging"
+    output_format: "geotiff"
+  treatment:
+    max_pesticide_reduction_pct: 60
+    economic_threshold: 0.05
+
+# ====== IOT ======
+iot:
+  weather:
+    provider: "openweathermap"
+    update_interval_min: 30
+    forecast_days: 7
+  cloud:
+    provider: "ibm_cloud"
+    region: "us-south"
+    sync_interval_min: 15
+    bucket: "quantumagrobot-data"
+
+# ====== DRONE ======
+drone:
+  model: "DJI Matrice 300 RTK"
+  max_altitude_m: 120
+  cruise_speed_ms: 12.0
+  max_flight_time_min: 55
+  safety:
+    min_battery_pct: 20
+    max_wind_speed_ms: 12.0
+    geofence_radius_m: 2000
+    return_to_home_altitude_m: 50
+  mission:
+    overlap_pct: 75
+    sidelap_pct: 65
+    default_altitude_m: 30
+
+# ====== DATABASE ======
+database:
+  url: "postgresql://quantumagrobot:secure_password@localhost:5432/quantumagrobot"
+  pool_size: 10
+  max_overflow: 20
+
+# ====== LOGGING ======
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+  rotation: "10 MB"
+  retention: "30 days"
+  log_dir: "logs/"
